@@ -1,0 +1,36 @@
+# Local PostgreSQL 18 for developing / validating the six source OLTP databases.
+# wal_level=logical is required for the CDC publications (Debezium / Databricks Lakeflow Connect).
+# Usage:
+#   copy .env.example .env      (set POSTGRES_PASSWORD and PGPASSWORD)
+#   docker compose up -d
+#   ./scripts/regenerate-all.ps1
+services:
+  postgres:
+    image: postgres:18
+    container_name: bank-oltp-pg
+    environment:
+      POSTGRES_USER: ${PGUSER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      TZ: Asia/Baku
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+      - -c
+      - max_replication_slots=10
+      - -c
+      - max_wal_senders=10
+      - -c
+      - timezone=UTC
+    ports:
+      - "${PGPORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql   # PostgreSQL 18 images keep data under /var/lib/postgresql/18/docker
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:-postgres}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

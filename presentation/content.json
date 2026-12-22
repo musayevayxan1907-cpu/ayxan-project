@@ -1,0 +1,163 @@
+{
+  "deck_title": "Bank məlumatından analitikaya",
+  "footer": "Mənbə sistemlərin modeli · Azərbaycan pərakəndə bankı",
+  "sections": [ { "at": 1, "name": "Giriş" }, { "at": 5, "name": "Layihə" }, { "at": 9, "name": "Nəticələr" }, { "at": 13, "name": "Yekun" } ],
+  "analogy_label": "Bənzətmə:",
+  "s1": {
+    "title": "Bank məlumatından analitikaya",
+    "subtitle": "Azərbaycan bankı üçün 6 mənbə bazasını sıfırdan qurduq və onları Databricks Banking MVM modeli ilə əlaqələndirdik",
+    "meta": "Layihə təqdimatı · Noyabr 2026",
+    "notes": "Salam. Bu gün bir bank layihəsini sadə dildə danışacağam. Qısaca: bankın gündəlik işindən yaranan məlumatı analiz üçün necə hazırlamaq olar. Mən bunun üçün 6 mənbə bazasının modelini sıfırdan qurdum. Sonra bu bazaları Databricks-in hazır bank modeli ilə sütun-sütun əlaqələndirdim. Texniki terminlər olacaq, amma hər birini bir cümlə ilə izah edəcəyəm."
+  },
+  "s2": {
+    "title": "Problem: məlumat çoxdur, amma analizə hazır deyil",
+    "left_title": "Bankın gündəlik sistemləri",
+    "left_items": ["Hesablar və əmanətlər", "Ödənişlər və kartlar", "Kreditlər", "Filiallar və mobil bank"],
+    "right_title": "Analitika və hesabatlar",
+    "right_items": ["Risk hesabatları", "Müştəri təhlili", "Mərkəzi Banka hesabatlar", "Rəhbərlik üçün göstəricilər"],
+    "middle": "Bu məlumatı necə birləşdirək?",
+    "analogy": "Bənzətmə: hər filialın öz dəftəri var. Ümumi mənzərəni görmək üçün bütün dəftərləri eyni formaya salmaq lazımdır.",
+    "notes": "Bank hər gün minlərlə əməliyyat aparır: hesab açılır, pul köçürülür, kredit verilir. Bu məlumat müxtəlif sistemlərdə, müxtəlif formada yazılır. Rəhbərlik isə ümumi sual verir: məsələn, hansı müştərilər risklidir, hansı məhsul gəlir gətirir. Bu suala cavab vermək üçün məlumatı bir yerə toplamaq və eyni dilə salmaq lazımdır. Filial dəftərləri bənzətməsi buradan gəlir: dəftərlər fərqli yazılıbsa, onları toplamaq çətindir."
+  },
+  "s3": {
+    "title": "Üç əsas anlayış",
+    "cards": [
+      { "name": "Mənbə baza (OLTP)", "what": "Bankın gündəlik işini dərhal yazan sistem. Hər köçürmə, hər yeni hesab burada qeyd olunur.", "analogy": "Filialdakı kassa jurnalı" },
+      { "name": "Databricks Banking MVM", "what": "Bank analitikası üçün hazır məlumat modeli. Hansı cədvəl və sahələrin lazım olduğunu göstərir.", "analogy": "Kitabxananın kataloqu: hər kitabın yeri əvvəlcədən bəllidir" },
+      { "name": "Lakehouse", "what": "Bütün sistemlərin məlumatının toplandığı və analiz olunduğu mərkəzi platforma.", "analogy": "Bütün filialların malının gəldiyi mərkəzi anbar" }
+    ],
+    "notes": "Üç anlayışı bilmək kifayətdir. Birincisi, mənbə baza, ingiliscə OLTP. Bu, bankın gündəlik işini dərhal yazan sistemdir, kassa jurnalı kimi. İkincisi, Databricks Banking MVM. MVM Minimum Viable Model deməkdir, yəni minimum lazım olan model. O, analiz üçün hansı cədvəllərin və sahələrin lazım olduğunu göstərir, kitabxana kataloqu kimi. Üçüncüsü, lakehouse. Bu, bütün məlumatın toplandığı mərkəzi anbardır. Mənim işim birinci ilə ikincinin arasında körpü qurmaq idi."
+  },
+  "s4": {
+    "title": "Məqsəd: MVM-i doldura biləcək mənbə bazalarını qurmaq",
+    "flow": [
+      { "head": "6 mənbə baza", "sub": "bu layihədə sıfırdan qurulub" },
+      { "head": "Lakehouse", "sub": "məlumat bura toplanır" },
+      { "head": "Banking MVM", "sub": "86 cədvəl · 3535 atribut" }
+    ],
+    "points": ["Layihə boş başladı: hazır baza yox idi", "MVM ABŞ bankları üçün yazılıb, biz onu Azərbaycana uyğunlaşdırdıq", "Hər MVM atributu üçün cavab: bu məlumat haradan gəlir?"],
+    "notes": "MVM modeli hazırdır, amma onu dolduracaq məlumat haradan gəlməlidir? Real bankda bu məlumat mənbə sistemlərdə olur. Layihə boş qovluqdan başladı. Mən bankın 6 mənbə sistemini layihələndirdim. Sonra MVM-in seçdiyimiz 6 hissəsindəki 3535 atributun hər biri üçün yazdım ki, o, mənbədə hansı sütundan gəlir. Atribut sadəcə bir sahədir, məsələn hesab nömrəsi və ya doğum tarixi. MVM ABŞ bankları üçün yazıldığından, onu Azərbaycan qaydalarına uyğunlaşdırmalı oldum."
+  },
+  "s5": {
+    "title": "Əhatə: 6 sistem, 152 cədvəl",
+    "systems": [
+      { "code": "mdm", "name": "Arayış məlumatları", "desc": "valyutalar, ölkələr, banklar, məzənnələr", "tables": "11 cədvəl + 9 kod siyahısı" },
+      { "code": "crm", "name": "Müştəri qəbulu və KYC", "desc": "müştərini tanıma yoxlaması, sənədlər", "tables": "14 cədvəl + 9 kod siyahısı" },
+      { "code": "cbs", "name": "Əsas bank sistemi", "desc": "müştərilər (CIF) və hesablar", "tables": "24 cədvəl + 15 kod siyahısı" },
+      { "code": "pay", "name": "Ödənişlər və kartlar", "desc": "köçürmələr, kartlar, POS", "tables": "21 cədvəl + 5 kod siyahısı" },
+      { "code": "los", "name": "Kreditlər", "desc": "müraciətdən qaytarılmaya qədər", "tables": "24 cədvəl + 6 kod siyahısı" },
+      { "code": "chn", "name": "Kanallar", "desc": "filiallar, bankomatlar, mobil bank", "tables": "11 cədvəl + 3 kod siyahısı" }
+    ],
+    "stats": [ { "n": "6", "l": "baza" }, { "n": "105", "l": "əsas cədvəl" }, { "n": "47", "l": "kod siyahısı" }, { "n": "3167", "l": "sütun" } ],
+    "source": "Mənbə: README.md, dictionary/*.csv",
+    "notes": "Bankı 6 sistemə böldüm, real bankda olduğu kimi. Hər sistem ayrıca bazadır və öz işinə cavabdehdir. mdm hamı üçün ortaq arayış məlumatını saxlayır. crm yeni müştərinin qəbulunu və KYC-ni, yəni müştərini tanıma yoxlamasını aparır. cbs bankın ürəyidir: müştərilər və hesablar. pay ödənişləri və kartları, los kreditləri, chn isə filialları, bankomatları və mobil bankı idarə edir. Cəmi 105 əsas cədvəl, 47 kod siyahısı və 3167 sütun var. Kod siyahısı mümkün dəyərlərin siyahısıdır, məsələn hesab statusları: aktiv, bağlı və s."
+  },
+  "s6": {
+    "title": "Azərbaycan konteksti",
+    "items": [
+      { "k": "AZN", "v": "Milli valyuta. Xarici valyutadakı məbləğlər manatla da saxlanılır." },
+      { "k": "IBAN", "v": "Beynəlxalq hesab nömrəsi: AZ ilə başlayır, 28 simvoldur." },
+      { "k": "FİN", "v": "Şəxsiyyət vəsiqəsindəki 7 simvollu fərdi kod." },
+      { "k": "VÖEN", "v": "Vergi ödəyicisinin 10 rəqəmli nömrəsi." },
+      { "k": "AZIPS · XÖHKS · İPS", "v": "Mərkəzi Bankın ödəniş sistemləri: təcili, toplu və ani köçürmələr." },
+      { "k": "AMB qaydaları", "v": "Kreditlərin təsnifatı (standartdan ümidsizə qədər) və rəsmi məzənnə." }
+    ],
+    "notes": "Model Azərbaycan bankı üçündür, ona görə yerli qaydaları nəzərə aldım. Hesab nömrəsi IBAN formatındadır: AZ ilə başlayır və 28 simvoldur. Şəxsi müştəri FİN kodu ilə tanınır, şirkət isə VÖEN ilə. Köçürmələr Mərkəzi Bankın sistemləri ilə gedir. AZIPS təcili və böyük ödənişlər, XÖHKS toplu ödənişlər, İPS isə ani köçürmələr üçündür. Kreditlər Mərkəzi Bankın beş kateqoriyası ilə təsnif olunur. MVM-də olan ABŞ-a xas sahələri yerli qarşılıqları ilə əvəz etdim. Məsələn, ABŞ-ın əmanət sığortası FDIC əvəzinə Azərbaycanın Əmanətlərin Sığortalanması Fondu."
+  },
+  "s7": {
+    "title": "Üç səviyyəli modelləşdirmə: ev tikintisi kimi",
+    "levels": [
+      { "name": "Konseptual", "house": "İdeya", "desc": "Müştəri, hesab, ödəniş, kredit nədir və bir-biri ilə necə bağlıdır", "file": "models/conceptual/" },
+      { "name": "Məntiqi", "house": "Plan (çertyoj)", "desc": "Hər sistemin cədvəlləri, sahələri və əlaqələri", "file": "models/logical/" },
+      { "name": "Fiziki", "house": "Tikinti", "desc": "PostgreSQL-də real cədvəllər. DDL: bazanı quran əmrlər", "file": "models/physical/" }
+    ],
+    "notes": "Model üç səviyyədə hazırlanır. Ev tikintisi kimi düşünün. Əvvəl ideya olur: neçə otaq, kim yaşayacaq. Bu, konseptual modeldir: biznes anlayışları və onların əlaqəsi. Sonra memar planı çəkir: hansı otaq harada, ölçüləri nədir. Bu, məntiqi modeldir: hər cədvəlin sahələri və əlaqələri. Sonda ev tikilir. Bu, fiziki modeldir: PostgreSQL bazasında real cədvəllər. Onu quran əmrlərə DDL deyilir, yəni məlumat strukturunu təyin edən dil. Üç səviyyənin üçü də hazırdır və bir-birinə bağlıdır."
+  },
+  "s8": {
+    "title": "Nəticə: layihədə nələr yarandı",
+    "rows": [
+      ["models/", "Konseptual, məntiqi və fiziki modellər", "Bankın məlumat planı və real bazalar"],
+      ["dictionary/", "Lüğət: hər sütunun izahı", "\"Bu sütun nədir?\" sualına cavab"],
+      ["mapping/", "MVM ilə mənbə arasında xəritə", "\"Bu rəqəm haradan gəlir?\" sualına cavab"],
+      ["overrides/", "MVM-dən fərqli 21 qərar", "Nəyi niyə dəyişdiyimizin izahı"],
+      ["source/", "MVM və mənbə sistemlərin təsviri", "Başlanğıc məlumat"],
+      ["scripts/, tests/", "Avtomatik qurma və yoxlama", "Hər şeyi bir əmrlə yeniləmək"]
+    ],
+    "headers": ["Qovluq", "Nə var", "Nəyə yarayır"],
+    "source": "Mənbə: README.md, PROGRESS.md",
+    "notes": "Layihədə 93 fayl yarandı. Onlar mənalı qovluqlara bölünüb. models qovluğunda üç səviyyəli modellər var. dictionary lüğətdir: hər sütunun izahı orada yazılıb. mapping xəritədir: MVM-dəki hər sahənin mənbədə haradan gəldiyini göstərir. overrides qovluğunda MVM-dən fərqli etdiyimiz 21 qərar və onların səbəbi yazılıb. scripts və tests avtomatikadır: bazanı bir əmrlə qurmaq, yoxlamaq və sənədləri yeniləmək olur. Sənədlərin çoxu bazadan avtomatik yaranır, ona görə əl ilə yazılmış sənədlə baza arasında uyğunsuzluq yaranmır."
+  },
+  "s9": {
+    "title": "Xəritə: 3535 MVM atributu haradan gəlir?",
+    "dict_text": "Lüğət (dictionary): hər sütunun \"pasportu\" — tipi, qaydaları, izahı",
+    "map_text": "Xəritələmə (mapping): MVM-in hər atributu üçün mənbədəki sütun",
+    "example": "Nümunə: MVM-də hesab nömrəsi → cbs_db bazasında account_no sütunu",
+    "legend": [
+      { "k": "mapped", "n": "1358", "p": "38.4 %", "d": "birbaşa mənbə sütunundan gəlir" },
+      { "k": "derived", "n": "832", "p": "23.5 %", "d": "lakehouse-də hesablanır" },
+      { "k": "no_source", "n": "1345", "p": "38.0 %", "d": "mənbədə qarşılığı yoxdur" }
+    ],
+    "chart_cats": ["mapped", "derived", "no_source"],
+    "chart_vals": [1358, 832, 1345],
+    "source": "Mənbə: mapping/mvm_to_oltp_mapping.csv",
+    "notes": "Bu, layihənin mərkəzi nəticəsidir. MVM-in seçdiyimiz 6 domenində 3535 atribut var. Hər biri üçün yazdım ki, mənbədə haradan gəlir. Üç cavab ola bilər. Mapped: birbaşa bir sütundan gəlir, məsələn hesab nömrəsi. Bu 1358 atributdur. Derived: lakehouse-də hesablanır, məsələn orta qalıq və ya texniki açarlar. Bu 832 atributdur. No_source: mənbədə qarşılığı yoxdur, bu 1345 atributdur. Amma diqqət: bunların 551-i əhatədən kənar sahələrə aiddir, məsələn investisiya və ticarət maliyyəsi. 32-si isə ABŞ-a xas və ya kart təhlükəsizlik qaydalarına (PCI) görə saxlanmamalı olan sahələrdir. Lüğət isə əksinə gedir: hər sütunun pasportudur və o sütunun hansı MVM atributunu doldurduğunu göstərir."
+  },
+  "s10": {
+    "title": "İzlənmə: ideyadan sütuna qədər zəncir",
+    "chain": [
+      { "step": "İdeya", "level": "Konseptual", "ex": "\"Hesab\" anlayışı" },
+      { "step": "Plan", "level": "Məntiqi", "ex": "account cədvəli" },
+      { "step": "Tikinti", "level": "Fiziki", "ex": "cbs_db.core.account" },
+      { "step": "Pasport", "level": "Lüğət", "ex": "account_no sütunu" },
+      { "step": "İz", "level": "Lineage", "ex": "MVM: account_number" }
+    ],
+    "lineage": "Lineage — məlumatın haradan gəlib haraya getdiyinin izi.",
+    "analogy": "Bənzətmə: poçt bağlamasının izləmə nömrəsi — hər mərhələdə harada olduğunu görürsən.",
+    "footnote": "Hər sənədin sonunda bu zəncirə aparan linklər var.",
+    "notes": "İzlənmə, ingiliscə traceability, belə bir sualın cavabıdır: hesabatdakı bu rəqəm haradan gəldi? Zənciri soldan sağa izləyək. Əvvəl hesab anlayışı var, bu konseptual səviyyədir. Sonra məntiqi modeldə account cədvəli olur. Fiziki modeldə o, cbs_db bazasındakı real cədvəldir. Lüğətdə həmin cədvəlin account_no sütununun pasportu var. Sonda lineage, yəni məlumatın izi göstərir ki, bu sütun MVM-də account_number atributunu doldurur. Poçt bağlamasının izləmə nömrəsi kimi. Hər sənədin sonunda bu zəncirin bütün halqalarına link var."
+  },
+  "s11": {
+    "title": "Keyfiyyət: bazalar real sistemdə quruldu və yoxlandı",
+    "checks": [
+      { "n": "6", "l": "baza real PostgreSQL 18-də quruldu" },
+      { "n": "152", "l": "cədvəl struktur yoxlamasından keçdi" },
+      { "n": "3", "l": "ssenari testi keçdi: CBS, PAY, LOS" },
+      { "n": "3535", "l": "xəritə sətri avtomatik yoxlandı" }
+    ],
+    "fix_title": "Tapılan və düzəldilən xətalar",
+    "fixes": [
+      ["SQL şərhindəki simvol faylın qalanını pozurdu", "Şərh mətni düzəldildi"],
+      ["\"user\" sözü PostgreSQL-də rezerv sözdür", "Parametrin adı dəyişdirildi"],
+      ["PowerShell Azərbaycan hərflərini səhv oxuyurdu", "Skriptlər yalnız ASCII simvollarla yazıldı"],
+      ["12 xəritə sətrində səhv əlaqə var idi", "Hamısı bir-bir yoxlanıb düzəldildi"]
+    ],
+    "source": "Mənbə: PROGRESS.md",
+    "notes": "Kağız üzərində plan kifayət deyil, onu real sistemdə yoxlamaq lazımdır. Bu kompüterdə hazır PostgreSQL olmadığı üçün müvəqqəti server qaldırdım və 6 bazanın hamısını orada qurdum. 152 cədvəlin hamısı struktur yoxlamasından keçdi: əsas açar, audit sütunları, silmə qadağası və s. Üç ssenari testi yazdım: real əməliyyatları təqlid edir və nəticəni yoxlayır. Xəritənin 3535 sətri də avtomatik yoxlanır. Yoxlama zamanı xətalar tapıldı. Məsələn, bir halda xəritə qarşı tərəfin əvəzinə bankın öz müştərisini götürürdü. Hamısı düzəldildi. Xətanın tapılması yoxlamanın işlədiyini göstərir."
+  },
+  "s12": {
+    "title": "Təsdiqlənmiş qərarlar",
+    "decisions": [
+      { "h": "CIF sahibi CBS-dir", "d": "Müştərinin vahid qeydi bir yerdə, əsas bank sistemində saxlanılır. CIF: müştərinin bankdakı vahid nömrəsi." },
+      { "h": "cif_no — 10 rəqəm", "d": "Bütün sistemlər müştərini bu nömrə ilə tanıyır." },
+      { "h": "account_no — IBAN-ın son 20 simvolu", "d": "Hesab nömrəsi ilə IBAN həmişə bir-birinə uyğundur; baza bunu özü yoxlayır." },
+      { "h": "credit_review əlavə olundu", "d": "Kreditlərin dövri yoxlanışı üçün yeni cədvəl." }
+    ],
+    "date": "Təsdiq tarixi: 20 noyabr 2026",
+    "notes": "Qeyri-müəyyən məqamlarda fərziyyə etmədim, sual verdim. Bu qərarlar təsdiqləndi. Birincisi: müştərinin əsas qeydi, yəni CIF, əsas bank sistemindədir. CIF müştərinin bankdakı vahid nömrəsidir, şəxsiyyət vəsiqəsi kimi. İkincisi: bu nömrə 10 rəqəmdir. Üçüncüsü: hesab nömrəsi IBAN-ın son 20 simvoludur, baza bunu özü yoxlayır və səhv nömrəni qəbul etmir. Dördüncüsü: kreditlərin dövri yoxlanışı üçün credit_review cədvəli əlavə olundu. Bundan başqa, MVM-in rəsmi mənbəyi model.json faylı seçildi."
+  },
+  "s13": {
+    "title": "Dürüst baxış: hələ yoxlanılmayanlar və açıq suallar",
+    "not_title": "Hələ yoxlanılmayıb",
+    "not_items": ["14 diaqrama vizual baxılmayıb, yalnız yazılışı yoxlanıb", "DBML faylları xüsusi proqramla yoxlanmayıb", "Docker faylı işlədilməyib", "Xəritəni bank mütəxəssisi yoxlamayıb"],
+    "open_title": "Açıq suallar",
+    "open_items": ["İPS-də alias növləri (telefon, FİN, VÖEN...) AMB qaydalarına uyğundurmu?", "Azərbaycan dilindəki terminlər hüquq / compliance tərəfindən yoxlanmalıdır"],
+    "source": "Mənbə: PROGRESS.md",
+    "notes": "Hər şeyin hazır olduğunu demək düzgün olmazdı, ona görə açıq deyirəm. Diaqramlar avtomatik yaranır və yazılışı yoxlanıb, amma onlara gözlə baxılmayıb, çünki bu kompüterdə onları göstərən proqram yox idi. DBML, yəni cədvəl sxemini təsvir edən fayllar da xüsusi proqramla yoxlanmayıb. Docker faylı da işlədilməyib, çünki kompüterdə Docker yoxdur. Ən vacibi: xəritə texniki cəhətdən yoxlanıb, amma bank mütəxəssisi hələ baxmayıb. İki açıq sual var. Ani ödənişlərdə telefon və ya FİN kimi hansı alias növlərinin olduğu Mərkəzi Bankın qaydası ilə təsdiqlənməlidir. Azərbaycan terminlərini də hüquqşünaslar yoxlamalıdır."
+  },
+  "s14": {
+    "title": "Növbəti addımlar",
+    "steps": ["270 dəyər uyğunluğunu yazmaq (məs. APPROVED → verified)", "Diaqramlara vizual baxmaq", "Xəritəni bank mütəxəssisi ilə yoxlamaq", "Açıq suallara cavab almaq"],
+    "conclusion": "Yekun: bankın gündəlik məlumatından analitikaya gedən yol çəkilib, hər rəqəmin haradan gəldiyi görünür.",
+    "notes": "Növbəti addımlar aydındır. Birincisi: 270 yerdə mənbədəki dəyəri MVM-in dəyərinə çevirmək lazımdır. Məsələn, mənbədə APPROVED yazılır, MVM isə verified gözləyir. Bu uyğunluq cədvəlləri yazılmalıdır. İkincisi: diaqramlara gözlə baxmaq. Üçüncüsü: xəritəni bank mütəxəssisi ilə yoxlamaq, xüsusən mənbədə tutulmayan 720 atributu. Bəlkə onlardan bəziləri mənbəyə əlavə olunmalıdır. Dördüncüsü: açıq suallara cavab almaq. Yekun olaraq: bankın gündəlik məlumatından analitikaya gedən yol artıq çəkilib və hər rəqəmin haradan gəldiyini göstərmək olur. Diqqətiniz üçün təşəkkür edirəm. Suallarınızı gözləyirəm."
+  }
+}

@@ -1,0 +1,28 @@
+# secrets / local configuration
+.env
+*.local.ps1
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# PostgreSQL local runtime (portable server, data directory, logs)
+pgdata/
+pgsql/
+*.log
+
+# editor / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
+
+# temporary
+tmp/
+*.tmp
